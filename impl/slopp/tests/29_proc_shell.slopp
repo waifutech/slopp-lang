@@ -1,0 +1,5 @@
+#: families proc
+#: caps shell
+@print(@shell(["printf", "hi"]).stdout)
+@print(@shell("printf hi | tr i o").stdout)
+@print(@shell(["sh", "-c", "exit 7"]).code)

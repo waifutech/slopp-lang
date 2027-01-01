@@ -1,0 +1,21 @@
+user = {name: "Ana", age: 30}
+{name, age: a} = user
+@print(name)
+@print(a)
+
+{missing = "none"} = user
+@print(missing)
+
+bad = v -> {
+  {x} = v
+  x
+}
+@print(failed?(bad(user)))
+@print(message!(bad(user)))
+@print(failed?(bad(5)))
+@print(failed?(bad(nil)))
+
+inline = v -> { {x} = v; x }
+@print(inline({x: 7}))
+@print(failed?(inline(5)))
+@print(message!(inline({y: 1})))

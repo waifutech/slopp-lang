@@ -1,0 +1,107 @@
+# std:query: URL query strings. Use as a record:
+# query = @import("std:query"), then query.parse("?a=1&b=2").
+# Percent escapes are decoded; non-ASCII bytes go through @base64.decode,
+# which the default (safe) table includes.
+
+split_chars = s -> map(range(0, length(s)), i -> slice(s, i, i + 1))
+
+HEX_DIGITS = "0123456789abcdef"
+HEX_CHARS = split_chars(HEX_DIGITS)
+BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+digit = c -> {
+  i = find_index(HEX_CHARS, d -> d == lower(c))
+  if(nil?(i) ?> fail("query.parse: bad escape %{c}"), i)
+}
+
+hex_value = h -> 16 * digit(slice(h, 0, 1)) + digit(slice(h, 1, 2))
+
+b64_char = n -> slice(BASE64_ALPHABET, n, n + 1)
+
+remainder = (a, b) -> a - floor(a / b) * b
+
+# bytes_to_text turns a list of byte values into text via base64.
+bytes_to_text = bytes -> {
+  groups = map(range(0, ceil(length(bytes) / 3)), i -> take(drop(bytes, i * 3), 3))
+  encoded = join(
+    map(groups, group -> {
+      b0 = nth(group, 0)
+      b1 = if(
+        length(group) > 1 ?> nth(group, 1),
+        0,
+      )
+      b2 = if(
+        length(group) > 2 ?> nth(group, 2),
+        0,
+      )
+      n = b0 * 65536 + b1 * 256 + b2
+      c0 = b64_char(floor(n / 262144))
+      c1 = b64_char(remainder(floor(n / 4096), 64))
+      c2 = if(
+        length(group) > 1 ?> b64_char(remainder(floor(n / 64), 64)),
+        "=",
+      )
+      c3 = if(
+        length(group) > 2 ?> b64_char(remainder(n, 64)),
+        "=",
+      )
+      "{c0}{c1}{c2}{c3}"
+    }),
+    "",
+  )
+  @base64.decode(encoded)
+}
+
+# decode walks the text: "+" is a space, runs of %XX are bytes.
+decode = s -> {
+  cs = split_chars(s)
+  state = loop(
+    {i: 0, out: "", bytes: []},
+    state -> {
+      c = if(
+        state.i < length(cs) ?> nth(cs, state.i),
+        "",
+      )
+      if(
+        c == "%" ?> {
+          ...state,
+          i: state.i + 3,
+          bytes: append(state.bytes, hex_value(slice(s, state.i + 1, state.i + 3))),
+        },
+        state.bytes != [] ?> {...state, out: "{state.out}{bytes_to_text(state.bytes)}", bytes: []},
+        c == "+" ?> {...state, i: state.i + 1, out: "{state.out} "},
+        {...state, i: state.i + 1, out: "{state.out}{c}"},
+      )
+    },
+    state -> state.i >= length(cs) and state.bytes == [],
+  )
+  state.out
+}
+
+add = (record, key, value) -> {
+  old = get_or(record, key, nil)
+  if(
+    not(has_keys?(record, [key])) ?> set(record, key, value),
+    list?(old) ?> set(record, key, append(old, value)),
+    set(record, key, [old, value]),
+  )
+}
+
+parse = s -> {
+  body = if(
+    starts_with?(s, "?") ?> slice(s, 1),
+    s,
+  )
+  entries = filter(split(body + "&", "&"), entry -> entry != "")
+  reduce(entries, {}, (record, entry) -> {
+    parts = split(entry, "=")
+    key = decode(first(parts))
+    value = if(
+      length(parts) == 1 ?> "",
+      decode(join(rest(parts), "=")),
+    )
+    add(record, key, value)
+  })
+}
+
+{ parse }

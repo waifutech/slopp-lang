@@ -1,0 +1,20 @@
+nil
+expected 2, got 3
+expected "b", got "a"
+expected "1", got 1
+b.c[1]: expected 3, got 2
+b: missing, expected 2
+z: not expected, got 5
+expected 2 items, got 3; the first extra one is 3
+expected 2 items, got 1; the first missing one is 2
+["user-agent"]: expected "y", got "x"
+[0].total: expected 2, got 1
+expected {a: 1}, got [1]
+boom
+nil
+nil
+got 2, which doesn't match
+a[1]: too small
+a[0].b: expected 1, got 2
+a matcher returns nil, true, false or a failure, got a string
+nil

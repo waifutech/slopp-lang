@@ -1,0 +1,17 @@
+add = (a, b) -> a + b
+pair = [1, 2]
+@print(add(...pair))
+@print(add(...[3, 4]))
+@print([5, 6] |> apply(add))
+@print(apply([7, 8], add))
+add3 = (a, b, c) -> a + b + c
+@print(10 |> add3(...[1, 2]))
+p = add3(_, ...[1, 2])
+@print(p(100))
+@print(message!(add(...5)))
+three = [1, 2, 3]
+r = add(...three)
+@print(message!(r))
+@print(failed?(apply(three, add)))
+f! = (a, b) -> [a, b]
+@print(message!(f!(...fail("boom"))))

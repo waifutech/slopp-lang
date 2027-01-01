@@ -1,0 +1,6 @@
+{name: "Ana", times: 3, loud: true, positional: ["extra"]}
+{name: nil, times: 1, loud: false, positional: []}
+true
+true
+true
+true

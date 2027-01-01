@@ -1,0 +1,4 @@
+exit: nonzero
+line 1
+unknown name args
+args is a capability: write @args()

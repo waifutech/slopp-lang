@@ -1,0 +1,19 @@
+[10, 30, 30]
+["slopp", Error(no key "nope" in record; it has: ["user-agent", "a"]), true]
+2
+Bo
+20
+3
+1
+first: 10
+xs[3]: index 3 is out of range for a list of 3 items
+xs[-1]: negative index -1; Slopp counts from 0, and last(xs) gives the last item
+xs[1.5]: a list index is a whole number, got 1.5
+xs["a"]: a list index is a whole number, got a string
+r[1]: a record key is text, got a number
+text can't be indexed; use slice(s, i, i + 1) for one character
+no field "items" in record; it has: []
+a handle has no fields; call its operations as capabilities, e.g. @random.next(s)
+inner
+key
+true

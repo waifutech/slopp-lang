@@ -1,0 +1,9 @@
+@print(loop(0, s -> s + 1, s -> s >= 10))
+@print(loop(0, s -> s + 1, s -> s >= 0))
+
+r = loop(0, s -> if(s > 3, fail("too big"), s + 1), s -> false)
+@print(failed?(r))
+@print(message!(r))
+
+state = loop({i: 0, total: 0}, s -> {i: s.i + 1, total: s.total + s.i}, s -> s.i == 5)
+@print(state)

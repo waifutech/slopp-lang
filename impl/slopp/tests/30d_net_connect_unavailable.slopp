@@ -1,0 +1,3 @@
+#: families net
+@print(failed?(@net.connect("example.com", 443)))
+@print(message!(@net.connect("example.com", 443)))

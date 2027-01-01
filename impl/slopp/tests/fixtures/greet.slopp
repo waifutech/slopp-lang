@@ -1,0 +1,2 @@
+lib = @import("mathlib.slopp")
+n -> "hi {lib.square(n)}"

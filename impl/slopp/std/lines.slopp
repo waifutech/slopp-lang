@@ -1,0 +1,72 @@
+# std:lines: stream a file as lines without loading it all.
+# Caller opens and closes the stream; fold never closes it.
+#   lines = @import("std:lines")
+#   s = @fs.open(path, {mode: "read"})
+#   n = lines.fold(s, 0, (acc, line) -> if(contains?(line, "[ERROR]") ?> acc + 1, acc))
+#   @stream.close(s)
+# JSONL: parse each line in the step with @json.parse(line).
+
+NL = @bytes.from_text("\n")
+MAX_LINE_DEFAULT = 1048576
+
+strip_cr = b -> if(
+  length(b) > 0 and @bytes.at(b, length(b) - 1) == 13 ?> @bytes.slice(b, 0, length(b) - 1),
+  b,
+)
+
+decode = (b, lossy, max_line, line_no) -> if(
+  length(b) > max_line ?>
+    fail("std:lines: line {line_no} is longer than {max_line} bytes; raise max_line"),
+  @bytes.to_text(b, {lossy: lossy}),
+)
+
+consume = (remaining, acc, line, step_fn, lossy, max_line) -> {
+  state = loop({rest: remaining, acc: acc, line: line, stop: false}, state -> {
+    at = @bytes.find(state.rest, NL)
+    if(nil?(at) ?> set(state, "stop", true), {
+      raw = strip_cr(@bytes.slice(state.rest, 0, at))
+      text = decode(raw, lossy, max_line, state.line)
+      remaining = @bytes.slice(state.rest, at + 1, length(state.rest))
+      {rest: remaining, acc: step_fn(state.acc, text), line: state.line + 1, stop: false}
+    })
+  }, state -> state.stop)
+  {rest: state.rest, acc: state.acc, line: state.line}
+}
+
+fold = (stream, init, step, opts = {}) -> {
+  max_line = get_or(opts, "max_line", MAX_LINE_DEFAULT)
+  lossy = get_or(opts, "lossy", false)
+
+  fail("std:lines: max_line needs a positive number") if not(number?(max_line)) or max_line < 1
+  fail("std:lines: lossy needs true or false") if not(bool?(lossy))
+
+  out = loop({acc: init, buf: @bytes.from_text(""), line: 1, done: false}, state -> {
+    chunk = @stream.read(stream)
+    if(
+      length(chunk) == 0 ?>
+        if(length(state.buf) == 0 ?> set(state, "done", true), {
+          text = decode(strip_cr(state.buf), lossy, max_line, state.line)
+          {acc: step(state.acc, text), buf: @bytes.from_text(""), line: state.line + 1, done: true}
+        }),
+      {
+        consumed = consume(
+          @bytes.concat([state.buf, chunk]),
+          state.acc,
+          state.line,
+          step,
+          lossy,
+          max_line,
+        )
+
+        fail(
+          "std:lines: line {consumed.line} is longer than {max_line} bytes; raise max_line",
+        ) if length(consumed.rest) > max_line
+
+        {acc: consumed.acc, buf: consumed.rest, line: consumed.line, done: false}
+      },
+    )
+  }, state -> state.done)
+  out.acc
+}
+
+{ fold }

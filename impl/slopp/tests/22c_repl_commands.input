@@ -1,0 +1,12 @@
+x = 1
+x
+help
+exit
+quit = "q"
+quit
+:reset
+quit
+x
+:nope
+:quit
+@print("not reached")

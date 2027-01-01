@@ -1,0 +1,6 @@
+{name: "Ana"}
+{name: "Ana", age: 30}
+{name: "Ana"}
+{name: "Bo", id: 7, age: 30}
+Ana
+7

@@ -1,0 +1,13 @@
+name = "Ana"
+age = 30
+@print("Hello, {name}")
+@print("Age: {age}")
+@print("Sum: {1 + 2}")
+@print("Literal: \{name}")
+@print('{"a": 1}')
+@print('raw {name}')
+@print("Escaped quote: \"hi\"")
+@print('It\'s raw')
+@print("List: {[1, 2]}")
+@print("Pi: {format(3.14159, 2)}")
+@print("a\nb")

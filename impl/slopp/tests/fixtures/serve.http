@@ -1,0 +1,29 @@
+GET /
+---
+GET /users/42
+---
+GET /users/new
+---
+POST /users
+content-type: application/json
+
+{"name": "Ana"}
+---
+GET /files/docs/a%20b.txt
+---
+GET /visits
+---
+GET /visits
+---
+GET /echo?tag=a&tag=b&q=x+y
+user-agent: conformance
+---
+DELETE /users
+---
+GET /nowhere
+---
+GET /boom
+---
+GET /list
+---
+GET /teapot

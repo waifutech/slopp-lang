@@ -1,0 +1,4 @@
+#: profile safe
+#: needs nothing
+@print(failed?(@args()))
+@print(@json.parse("1"))

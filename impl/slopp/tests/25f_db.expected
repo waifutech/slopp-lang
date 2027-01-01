@@ -1,0 +1,20 @@
+<db 1>
+{changed: 1, last_id: 1}
+{changed: 1, last_id: 2}
+[{id: 1, name: "Ana", age: 30, admin: true}, {id: 2, name: "Bo", age: 2.5, admin: nil}]
+[{name: "Ana"}]
+[{n: 2}]
+true
+true
+true
+true
+changed my mind
+[{name: "Ana"}, {name: "Bo"}, {name: "Di"}]
+transaction 2 has ended
+db.transaction: a transaction can't start inside another; use tx directly
+db.query: parameter 1 must be text, a number, a boolean or nil, got a list
+@db.query needs a database from @db.open (or a transaction), got a string
+db.open: ../outside.db is outside the allowed folders (grant db.open:<folder>)
+db.open: example.com:5432 is not an allowed database host (grant db.open:postgres://example.com:5432)
+db 1 is closed
+db.query: a handle has no fields; call its operations as capabilities, e.g. @db.query(db, "select 1")

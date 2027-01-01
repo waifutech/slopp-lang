@@ -1,0 +1,5 @@
+map called add with 1 argument, but it needs 2
+call called add with 1 argument, but it needs 2
+call3 called add with 3 arguments, but it needs 2
+3
+[11, 12]

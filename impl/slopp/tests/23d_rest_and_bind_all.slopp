@@ -1,0 +1,18 @@
+#: profile shell
+#: families host:import
+row = {id: 1, name: "Ana", age: 30}
+{ id, ...data } = row
+@print(id)
+@print(data)
+{ name: who, ...others } = row
+@print(who)
+@print(others)
+{ a, ...nothing_left } = {a: 1}
+@print(nothing_left)
+
+{ ... } = @import("fixtures/textlib.slopp")
+{ ... } = @import("fixtures/textlib2.slopp")
+shout = s -> "mine"
+@print(shout("x"))
+@print(whisper("HI"))
+@print(loud("x"))

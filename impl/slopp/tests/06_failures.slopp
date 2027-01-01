@@ -1,0 +1,50 @@
+ok = x -> x
+bad = x -> fail("bad: {x}")
+
+r = 5 |> ok |> bad |> ok
+@print(failed?(r))
+@print(message!(r))
+
+@print(otherwise!(fail("boom"), "fallback"))
+@print(otherwise!(42, "fallback"))
+
+# P7: a plain-named wrapper never receives failures
+safe = x -> otherwise!(x, 0)
+@print(failed?(safe(fail("boom"))))
+@print(safe(5))
+
+# P7: a lambda bound to a ! name is a handler
+safe! = x -> otherwise!(x, 0)
+@print(safe!(fail("boom")))
+@print(fail("boom") |> safe!)
+@print(fail("boom") |> otherwise!(1))
+
+# ?-names other than type predicates short-circuit; so do operators and field access
+@print(contains?(fail("x"), "a") |> failed?)
+@print(1 + fail("x") |> failed?)
+@print(failed?(fail("x").name))
+
+# P4: literals hold failures
+@print(failures([1, fail("a"), 2, fail("b")]))
+@print(successes([1, fail("a"), 2, fail("b")]))
+rec = {v: fail("x")}
+@print(record?(rec))
+@print(failed?(rec.v))
+
+@print(failed?(1 / 0))
+@print(message!(1 / 0))
+
+# block rule: a failed expression statement fails the block
+step = x -> {
+  check(x > 0, "must be positive")
+  x * 2
+}
+@print(step(3))
+@print(message!(step(-1)))
+
+# a binding that holds a failure is not an error
+held = {
+  f = fail("kept")
+  failed?(f)
+}
+@print(held)

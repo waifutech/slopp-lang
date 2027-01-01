@@ -1,0 +1,11 @@
+#: profile sandbox
+#: caps debug.pause, debug.value
+z = 10
+f = x -> {
+  y = x + 1
+  @debug.pause()
+  @print(@debug.value("z", 1))
+  y
+}
+@print(f(1))
+#: families host:cli host:repl

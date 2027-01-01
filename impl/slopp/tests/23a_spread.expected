@@ -1,0 +1,15 @@
+{a: 1, b: 2, c: 3}
+{a: 9, b: 2}
+{a: 1, b: 2}
+{a: 1, b: 5, d: 4}
+[1, 2, 3, 4]
+[2, 3, 2, 3]
+[]
+{}
+cannot spread a list into a record
+cannot spread a record into a list
+[1, Error(boom)]
+boom
+first
+second
+[nil, nil]

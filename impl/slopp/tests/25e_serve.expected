@@ -1,0 +1,60 @@
+<server 1>
+127.0.0.1:8080
+http.serve: port 9090 is not granted (grant http.serve:9090)
+http.serve needs a handler: a function that takes the request, got a number
+http.serve: unknown option size (use max_body, timeout, max_requests)
+server.port: a handle has no fields; call its operations as capabilities, e.g. @http.address(server)
+> GET /
+< 200
+< content-type: text/plain; charset=utf-8
+home
+> GET /users/42
+[r2] showing 42
+< 200
+< content-type: text/plain; charset=utf-8
+user 42
+> GET /users/new
+< 200
+< content-type: text/plain; charset=utf-8
+new user form
+> POST /users
+< 201
+< content-type: application/json
+{"name":"Ana","id":7}
+> GET /files/docs/a%20b.txt
+< 200
+< content-type: text/plain; charset=utf-8
+file docs/a b.txt
+> GET /visits
+< 200
+< content-type: text/plain; charset=utf-8
+1
+> GET /visits
+< 200
+< content-type: text/plain; charset=utf-8
+2
+> GET /echo?tag=a&tag=b&q=x+y
+< 200
+< content-type: text/plain; charset=utf-8
+{"method":"GET","path":"/echo","query":{"tag":["a","b"],"q":"x y"},"agent":"conformance","host":"localhost","remote":"127.0.0.1:40000","id":"r8"}
+raw query: tag=a&tag=b&q=x+y
+> DELETE /users
+< 405
+< allow: POST
+< content-type: text/plain; charset=utf-8
+method not allowed
+> GET /nowhere
+< 404
+< content-type: text/plain; charset=utf-8
+not found
+> GET /boom
+< 500
+< content-type: text/plain; charset=utf-8
+internal server error
+> GET /list
+< 500
+< content-type: text/plain; charset=utf-8
+internal server error
+> GET /teapot
+< 418
+< content-type: text/plain; charset=utf-8

@@ -1,0 +1,7 @@
+#: caps fs.glob:fixtures/globdir, fs.walk:fixtures/globdir
+@print(@fs.glob("fixtures/globdir/*.csv"))
+@print(@fs.glob("fixtures/globdir/**/*.csv"))
+@print(@fs.glob("fixtures/globdir/*"))
+@print(@fs.glob("fixtures/globdir/*.png"))
+@print(@fs.walk("fixtures/globdir"))
+@print(failed?(@fs.glob("fixtures/*.txt")))

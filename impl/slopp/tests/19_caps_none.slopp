@@ -1,0 +1,7 @@
+#: profile none
+#: caps print
+@print(caps())
+@print(failed?(@fs.load("x")))
+@print(message!(@fs.load("x")))
+@print(failed?(@json.parse('{}')))
+@print('print works')

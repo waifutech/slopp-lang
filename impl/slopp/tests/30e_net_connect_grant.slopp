@@ -1,0 +1,6 @@
+#: families net
+#: caps net.connect:other.example:443
+@print(failed?(@net.connect("example.com", 443)))
+@print(message!(@net.connect("example.com", 443)))
+@print(failed?(@net.connect("example.com", 0)))
+@print(failed?(@net.connect("", 443)))

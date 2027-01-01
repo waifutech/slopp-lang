@@ -1,0 +1,14 @@
+data/2024/x.csv
+a/b
+x.csv
+data
+.
+x.tar
+[{name: "Ana", note: "hi, there"}, {name: "Bo", note: "say \"yo\""}]
+name,note
+Ana,"hi, there"
+Bo,"say ""yo"""
+true
+[{a: "1", b: "2"}]
+true
+{a: ["1", "2"], b: "hello world", flag: ""}

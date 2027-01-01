@@ -1,0 +1,11 @@
+#: caps fs.list:fixtures/listdir, fs.save:fixtures/scratch, fs.delete:fixtures/scratch
+@print(@fs.list("fixtures/listdir"))
+@print(failed?(@fs.list("fixtures")))
+@print(failed?(@fs.list("fixtures/listdir/a.txt")))
+@print(@fs.save("fixtures/scratch/tmp.txt", "x"))
+@print(@fs.delete("fixtures/scratch/tmp.txt"))
+@print(failed?(@fs.delete("fixtures/scratch/tmp.txt")))
+@print(@fs.delete("fixtures/scratch/missing.txt", {missing_ok: true}))
+@print(failed?(@fs.delete("fixtures/scratch/missing.txt", {missing_ok: false})))
+@print(failed?(@fs.delete("fixtures/hello.txt")))
+@print(failed?(@fs.delete("fixtures/scratch/keep")))

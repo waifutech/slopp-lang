@@ -1,0 +1,2 @@
+roll = s -> floor(1 + @random.next(s) * 6)
+{ roll }

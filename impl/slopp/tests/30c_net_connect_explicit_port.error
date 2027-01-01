@@ -1,0 +1,2 @@
+exit: 2
+slopp: --caps: net.connect:example.com needs an explicit port

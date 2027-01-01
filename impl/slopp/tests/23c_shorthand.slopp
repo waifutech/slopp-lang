@@ -1,0 +1,11 @@
+name = "Ana"
+age = 30
+@print({ name })
+@print({ name, age })
+@print({ name, })
+user = {name: "Bo", id: 7}
+@print({ ...user, age })
+blk = { name; }
+@print(blk)
+{ id } = user
+@print(id)

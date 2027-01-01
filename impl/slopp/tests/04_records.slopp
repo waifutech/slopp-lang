@@ -1,0 +1,31 @@
+user = {name: "Ana", age: 30}
+@print(user)
+@print(user.name)
+@print(user.age)
+@print(failed?(user.missing))
+@print(message!(user.missing))
+@print(get(user, "name"))
+@print(failed?(get(user, "missing")))
+@print(message!(get(user, "missing")))
+@print(get_or(user, "missing", "none"))
+
+older = set(user, "age", 31)
+@print(older.age)
+@print(user.age)
+
+merged = merge(user, {age: 31, city: "Paris"})
+@print(merged)
+@print(without(user, "age"))
+
+@print(has_keys?(user, ["name", "age"]))
+@print(has_keys?(user, ["nope"]))
+@print(has_keys?(42, ["x"]))
+
+@print(keys(user))
+@print(values(user))
+@print(user == {age: 30, name: "Ana"})
+@print(user == {name: "Ana", age: 31})
+
+@print({"a b": 1})
+@print({})
+@print({a: {b: {c: 42}}}.a.b.c)

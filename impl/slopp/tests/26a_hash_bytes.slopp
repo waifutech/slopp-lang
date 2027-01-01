@@ -1,0 +1,7 @@
+@print(@hash.hmac("key", "The quick brown fox jumps over the lazy dog"))
+@print(@bytes.to_base64(@hash.hmac("key", "The quick brown fox jumps over the lazy dog", {raw: true})))
+@print(@hash.hmac("key", "abc", {algorithm: "sha1"}))
+@print(str(@hash.equal?("abc", "abc")) + " " + str(@hash.equal?("abc", "abd")))
+b = @bytes.from_hex("0000000000000000")
+@print(@bytes.to_hex(@bytes.write_num(b, 0, 9007199254740991, {type: "u64", endian: "little"})))
+@print(str(@bytes.read_num(@bytes.write_num(b, 0, -1, {type: "i64", endian: "little"}), 0, {type: "i64", endian: "little"})))

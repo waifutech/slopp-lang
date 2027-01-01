@@ -1,0 +1,5 @@
+#: caps fs.load:fixtures/lines
+lines = @import("std:lines")
+s = @fs.open("fixtures/lines/data.txt", {mode: "read"})
+@print(lines.fold(s, [], (acc, line) -> append(acc, line)))
+@stream.close(s)

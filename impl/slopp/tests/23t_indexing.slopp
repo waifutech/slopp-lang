@@ -1,0 +1,25 @@
+xs = [10, 20, 30]
+@print([xs[0], xs[2], xs[1 + 1]])
+r = {"user-agent": "slopp", a: {b: [1, 2]}}
+@print([r["user-agent"], r["nope"], r["a"] == r.a])
+@print(r.a["b"][1])
+rows = [{name: "Ana"}, {name: "Bo"}]
+@print(rows[1].name)
+pick = (xs, i) -> xs[i]
+@print(pick(xs, 1))
+@print([[1, 2], [3, 4]][1][0])
+key = "a"
+@print(r[key].b[0])
+@print("first: {xs[0]}")
+@print(message!(xs[3]))
+@print(message!(xs[-1]))
+@print(message!(xs[1.5]))
+@print(message!(xs["a"]))
+@print(message!(r[1]))
+@print(message!("abc"[0]))
+u = {}
+@print(message!(u.items[0]))
+@print(message!(@random.seeded(1)[0]))
+@print(message!([fail("inner")][0]))
+@print(message!(xs[fail("key")]))
+@print(failed?(fail("obj")[0]))

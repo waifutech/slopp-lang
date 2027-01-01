@@ -1,0 +1,6 @@
+#: profile none
+#: caps print, exec:ls
+#: needs print, exec:ls
+@print(any?(caps(), c -> c == "exec"))
+@print(any?(caps(), c -> c == "shell"))
+@print(failed?(@shell("echo hi")))

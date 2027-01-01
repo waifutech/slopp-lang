@@ -1,0 +1,8 @@
+#: profile sandbox
+@print(@regex.match("abc123", '[0-9]+'))
+@print(@regex.replace("a1b2", '[0-9]', "#"))
+@print(trim(@fs.load("fixtures/hello.txt")))
+@print(failed?(@fs.load("../outside.txt")))
+@print(failed?(@fs.save("x", "y")))
+@print(failed?(@http.request("GET", "http://example.com")))
+@print(failed?(@shell("echo hi")))

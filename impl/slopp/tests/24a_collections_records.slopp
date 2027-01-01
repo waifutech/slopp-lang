@@ -1,0 +1,17 @@
+{ ... } = @import("std:collections")
+user = {name: "Ana", age: 30, city: "Oslo"}
+@print(pick(user, ["city", "name"]))
+@print(message!(pick(user, ["zip"])))
+@print(sort_keys({b: 1, a: 2}))
+@print(invert({a: "x", b: 2}))
+cfg = {db: {host: "x", port: 5432}}
+@print(get_in(cfg, ["db", "port"]))
+@print(get_in(cfg, ["db", "user"]))
+@print(get_in(cfg, ["db", "user"], "root"))
+@print(get_in(cfg, ["db", "host", "x"], 0))
+@print(set_in(cfg, ["db", "port"], 1))
+@print(set_in({}, ["a", "b"], 1))
+@print(message!(set_in(cfg, ["db", "host", "x"], 1)))
+@print(deep_merge({a: {x: 1, y: 2}, l: [1]}, {a: {y: 3}, l: [2]}))
+@print(map_values({a: 1, b: 2}, n -> n * 10))
+@print(cfg)

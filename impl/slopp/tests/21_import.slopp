@@ -1,0 +1,19 @@
+#: profile shell
+#: families host:import
+m = @import("fixtures/mathlib.slopp")
+@print(m.square(4))
+@print(m.version)
+
+greet = @import("fixtures/greet.slopp", {import: @import})
+@print(greet(3))
+
+cyc = @import("fixtures/cycle_a.slopp", {import: @import})
+@print(failed?(cyc))
+
+@print(@import("fixtures/caps.slopp", {}))
+@print(@import("fixtures/caps.slopp", {"json.parse": @json.parse}))
+
+m2 = @import("fixtures/mathlib.slopp")
+@print(m2 == m)
+m3 = @import("fixtures/mathlib.slopp", {"json.parse": @json.parse})
+@print(m3 == m)

@@ -1,0 +1,3 @@
+#: needs print
+@print("inside")
+7

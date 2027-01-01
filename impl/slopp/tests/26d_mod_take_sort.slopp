@@ -1,0 +1,21 @@
+@print(-7 mod 3)
+@print(7 mod -3)
+@print(message!(1 mod 0))
+@print(take([1, 2], 5))
+@print(drop([1, 2], 5))
+@print(message!(take([1], -1)))
+@print(message!(drop([1], -1)))
+@print(sort([3, 1, 2], (a, b) -> a < b))
+items = [{k: 1, id: "a"}, {k: 2, id: "b"}, {k: 1, id: "c"}]
+@print(map(sort(items, (a, b) -> a.k < b.k), x -> x.id))
+@print(message!(sort([2, 1], (a, b) -> 1)))
+x = 1
+f = () -> {
+  x = 2
+  x
+}
+b = {
+  x = 2
+  x
+}
+@print([x, f(), b])

@@ -1,0 +1,26 @@
+double = n -> n * 2
+add = (a, b) -> a + b
+sub = (a, b) -> a - b
+
+@print(5 |> double)
+@print(5 |> add(3, _))
+@print(10 |> sub(3))
+@print(10 |> sub(3, _))
+@print(5 |> (x -> x + 1))
+@print([1, 2, 3] |> map(double) |> sum)
+
+mk = (a, b) -> c -> a + b + c
+@print(1 |> mk(2)(3))
+
+tools = {scale: (x, k) -> x * k}
+@print(4 |> tools.scale(10))
+
+@print(3.14159 |> round)
+x = 3.14159
+@print(2 |> format(x, _))
+@print([1.234, 5.678] |> map(format(_, 1)))
+
+r = 5 |> 7
+@print(failed?(r))
+@print(message!(r))
+@print(fail("x") |> double |> failed?)

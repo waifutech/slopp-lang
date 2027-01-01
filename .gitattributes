@@ -1,0 +1,8 @@
+* text=auto
+*.slopp text eol=lf linguist-language=Elixir
+*.expected text eol=lf
+*.input text eol=lf
+*.stdin text eol=lf
+*.error text eol=lf
+*.requires text eol=lf
+*.md text eol=lf

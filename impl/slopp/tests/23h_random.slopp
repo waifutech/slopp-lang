@@ -1,0 +1,17 @@
+#: caps random, random.seeded
+s = @random.seeded(42)
+a = [@random.next(s), @random.next(s), @random.next(s)]
+t = @random.seeded(42)
+b = [@random.next(t), @random.next(t), @random.next(t)]
+@print(a == b)
+@print(all?(a, x -> x >= 0 and x < 1))
+u = @random.seeded(42, 2)
+@print(@random.next(u) == nth(a, 2))
+@print([s, t, u])
+@print([handle?(s), string?(s), s == t])
+@print(message!(@random.next("random#1")))
+@print(message!(@random(s)))
+@print(message!(@random.done(s)))
+x = @random()
+@print(x >= 0 and x < 1)
+@print(caps() |> filter(c -> starts_with?(c, "random")))

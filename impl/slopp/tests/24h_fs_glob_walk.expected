@@ -1,0 +1,6 @@
+["fixtures/globdir/.hidden.csv", "fixtures/globdir/b.csv"]
+["fixtures/globdir/.hidden.csv", "fixtures/globdir/b.csv", "fixtures/globdir/sub/c.csv", "fixtures/globdir/sub/deep/d.csv"]
+["fixtures/globdir/.hidden.csv", "fixtures/globdir/a.txt", "fixtures/globdir/b.csv", "fixtures/globdir/sub/"]
+[]
+[".hidden.csv", "a.txt", "b.csv", "sub/", "sub/c.csv", "sub/deep/", "sub/deep/d.csv"]
+true

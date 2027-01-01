@@ -1,0 +1,9 @@
+timed out after 0.05s
+42
+inner
+timed out after 0.05s
+timed out after 0.05s
+timed out after 0.05s
+fallback
+timeout needs a positive number of seconds
+timeout needs a function that takes no arguments

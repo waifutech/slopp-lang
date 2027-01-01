@@ -1,0 +1,52 @@
+double = n -> n * 2
+
+a = 1
+  + 2
+@print(a)
+
+b = 1
+# a leading minus is not a continuation line
+@print(b)
+
+c = 1 +
+    2
+@print(c)
+
+f = x ->
+  x + 1
+@print(f(1))
+
+rec = {
+  name: "Ana",
+  age: 30
+}
+@print(rec.name)
+
+blk = {
+  x = 1
+  y = 2
+  x + y
+}
+@print(blk)
+
+@print(map([1, 2, 3], o -> {
+  x = o * 2
+  x + 1
+}))
+
+total = [1, 2, 3]
+  |> map(double)
+  |> sum
+@print(total)
+
+@print(+(
+  1,
+  2
+))
+
+p = 1; q = 2
+@print(p + q)
+
+flag = true
+  and false
+@print(flag)

@@ -1,0 +1,139 @@
+# std:test: matchers for expect, and fails! for expected failures.
+# A matcher is a function: expect calls it with the actual value, and it
+# returns nil (a match) or a failure saying what was wrong. Matchers work
+# anywhere inside expected: expect(r, {status: 200, id: t.number}).
+# Use: t = @import("std:test")
+
+show = x -> {
+  rendered = str([x])
+  slice(rendered, 1, length(rendered) - 1)
+}
+
+# fits? is whether x matches m (a value or a matcher).
+fits? = (x, m) -> not(failed?(expect(x, m)))
+
+# at! puts a path step in front of a failure from a nested expect:
+# "[2]" and "c: expected 1, got 2" give "[2].c: expected 1, got 2".
+at! = (step, result) -> {
+  problem = message!(result)
+  prefix = if(starts_with?(problem, ".") or starts_with?(problem, "[") ?> step, "{step}: ")
+  fail("{prefix}{problem}")
+}
+
+first_problem = results -> {
+  problems = failures(results)
+  if(empty?(problems) ?> nil, first(problems))
+}
+
+kind = (fits, what) -> x -> check(fits(x), "expected {what}, got {show(x)}")
+
+any = x -> nil
+number = kind(number?, "a number")
+text = kind(string?, "text")
+boolean = kind(bool?, "true or false")
+list = kind(list?, "a list")
+record = kind(record?, "a record")
+
+contains = item -> x -> if(
+  string?(x) and string?(item) ?> check(
+    contains?(x, item),
+    "expected text containing {show(item)}, got {show(x)}",
+  ),
+  list?(x) ?> check(
+    any?(x, value -> fits?(value, item)),
+    "expected a list containing {show(item)}, got {show(x)}",
+  ),
+  fail("expected a list or text containing {show(item)}, got {show(x)}"),
+)
+
+matches = pattern -> x -> if(
+  string?(x) and @regex.match(x, pattern) ?> nil,
+  fail("expected text matching {show(pattern)}, got {show(x)}"),
+)
+
+close = (n, tolerance) -> x -> if(
+  number?(x) and abs(x - n) <= tolerance ?> nil,
+  fail("expected {n} give or take {tolerance}, got {show(x)}"),
+)
+
+partial = fields -> x -> if(
+  not(record?(x)) ?>
+    fail("expected a record with {show(fields)}, got {show(x)}"),
+  pairs(fields)
+    |> map(
+      ([key, expected]) -> if(
+        not(has_keys?(x, [key])) ?> fail(".{key}: missing, expected {show(expected)}"),
+        fits?(get(x, key), expected) ?> nil,
+        at!(".{key}", expect(get(x, key), expected)),
+      ),
+    )
+    |> first_problem,
+)
+
+each = matcher -> xs -> if(
+  not(list?(xs)) ?> fail("expected a list, got {show(xs)}"),
+  range(0, length(xs))
+    |> map(
+      i -> if(
+        fits?(xs[i], matcher) ?> nil,
+        at!("[{i}]", expect(xs[i], matcher)),
+      ),
+    )
+    |> first_problem,
+)
+
+one_of = options -> x -> check(
+  any?(options, option -> fits?(x, option)),
+  "expected one of {show(options)}, got {show(x)}",
+)
+
+# fails! checks that x is a failure whose message contains part.
+fails! = (x, part = "") -> if(
+  failed?(x) ?> check(
+    contains?(message!(x), part),
+    "expected a failure mentioning {show(part)}, got {show(message!(x))}",
+  ),
+  fail("expected a failure, got {show(x)}"),
+)
+
+# capability-swap fakes
+
+# fake_http routes makes a function suitable for the "http.request" table entry.
+# routes: [{method, url, status = 200, headers = {}, body = ""}, ...]
+fake_http = routes -> (method, url, options = {}) -> {
+  route = find(routes, r -> upper(r.method) == upper(method) and r.url == url)
+  if(nil?(route) ?> fail("fake_http: no fake route for {method} {url}"), {
+    status: get_or(route, "status", 200),
+    headers: get_or(route, "headers", {}),
+    body: get_or(route, "body", ""),
+  })
+}
+
+# fake_now(start) makes a function suitable for the "now" table entry.
+fake_now = (start = 0) -> () -> start
+
+# fake_fs(files) returns a function suitable for the "fs.load" table entry.
+# files maps exact path -> text/bytes; options are ignored (raw: true returns the stored value).
+fake_fs = files -> (path, options = {}) -> if(
+  has_keys?(files, [path]) ?> get(files, path),
+  fail("fake_fs: no fake file {path}"),
+)
+
+{
+  any,
+  number,
+  text,
+  boolean,
+  list,
+  record,
+  contains,
+  matches,
+  close,
+  partial,
+  each,
+  one_of,
+  fails!,
+  fake_http,
+  fake_now,
+  fake_fs,
+}

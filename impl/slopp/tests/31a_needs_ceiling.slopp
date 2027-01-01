@@ -1,0 +1,4 @@
+#: profile safe
+#: needs print
+@print(failed?(@args()))
+@print(failed?(@fs.load("x")))

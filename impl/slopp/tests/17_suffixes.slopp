@@ -1,0 +1,18 @@
+a = 1
+b = 2
+@print(a!=b)
+@print(a != a)
+
+done? = x -> x > 3
+@print(done?(5))
+is_big = done?
+@print(is_big(1))
+
+report! = r -> if(failed?(r), "problem: {message!(r)}", "ok: {r}")
+@print(report!(fail("disk full")))
+@print(report!(7))
+@print([fail("a"), 2] |> map(report!))
+
+safe! = otherwise!(_, 0)
+@print(safe!(fail("boom")))
+@print(safe!(5))

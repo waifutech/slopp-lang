@@ -1,0 +1,30 @@
+<store 1>
+nil
+0
+[1, 2]
+[1, 2]
+1
+2
+["a", "visits"]
+["visits"]
+computed
+computed
+1
+no
+not stored
+stop
+2
+[]
+["a", "c"]
+[nil, 2]
+value too big for this store (21 bytes, limit 10)
+true
+false
+the default store can't be configured; make your own with @store({...})
+store keys are text, got a number
+a store can't hold functions
+["seq"]
+@store.get needs a store from @store(), got a string
+store needs max as a positive whole number or nil
+store: unknown option size (use max, ttl, max_bytes)
+s.get: a handle has no fields; call its operations as capabilities, e.g. @store.get(s, "key")

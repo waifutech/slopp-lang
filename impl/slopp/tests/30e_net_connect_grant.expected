@@ -1,0 +1,4 @@
+true
+net.connect: example.com:443 is not granted; run with --caps=net.connect:example.com:443
+true
+true

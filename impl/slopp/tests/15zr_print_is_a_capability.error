@@ -1,0 +1,4 @@
+exit: nonzero
+line 1
+unknown name print
+print is a capability: write @print(...)

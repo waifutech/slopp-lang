@@ -1,0 +1,28 @@
+# std:fetch: JSON over HTTP, built on @http.request. Use as a record:
+#   fetch = @import("std:fetch")
+#   user = fetch.get_json("https://api.example.com/users/1")
+# The script needs http.request for the host (--caps=http.request:api.example.com).
+# A status outside 200-299 is a failure here (unlike @http.request).
+
+checked = (method, url, response) -> if(
+  response.status >= 200 and response.status < 300 ?>
+    if(trim(response.body) == "" ?> nil, @json.parse(response.body)),
+  fail("fetch: {method} {url} returned {response.status}: {response.body}"),
+)
+
+get_json = url -> checked(
+  "GET",
+  url,
+  @http.request("GET", url, {headers: {accept: "application/json"}}),
+)
+
+post_json = (url, value) -> checked(
+  "POST",
+  url,
+  @http.request("POST", url, {
+    body: @json.encode(value),
+    headers: {accept: "application/json", "content-type": "application/json"},
+  }),
+)
+
+{ get_json, post_json }

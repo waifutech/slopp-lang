@@ -1,0 +1,9 @@
+{ ... } = @import("std:collections")
+users = [{id: 1, name: "Ana"}, {id: 2, name: "Bo"}, {id: 1, name: "Cy"}]
+@print(message!(index_by(users, u -> u.id)))
+@print(index_by(take(users, 2), u -> u.id))
+@print(index_by(users, u -> u.id, keep_first) |> map_values(u -> u.name))
+@print(index_by(users, u -> u.id, keep_last) |> map_values(u -> u.name))
+@print(index_by(users, u -> u.id, (a, b) -> {...a, name: a.name + "+" + b.name}) |> map_values(u -> u.name))
+@print(group_by(users, u -> u.id) |> map_values(length))
+@print(message!(index_by(users, u -> u.id, (a, b) -> fail("clash"))))

@@ -1,0 +1,18 @@
+<room 1>
+0
+0
+ws.broadcast needs text (use @json.encode for data), got a record
+@ws.send needs a connection from @ws.connect or a WebSocket route, got a room
+@ws.join needs a connection from @ws.connect or a WebSocket route, got a string
+ws.connect: "http://example.com/" is not a ws:// or wss:// URL
+ws.connect: other.com is not an allowed host
+@ws.receive needs a connection from @ws.connect or a WebSocket route, got nil
+{"/chat": {open: <function>, message: <function>}}
+home
+routes: WebSocket route "GET /chat" needs a fixed path and no method, like "/chat"
+routes: WebSocket route "/rooms/:id" needs a fixed path and no method, like "/chat"
+http.serve: message of WebSocket route /chat must be (conn, msg, state) -> state
+http.serve: WebSocket route /chat needs a message function
+http.serve: WebSocket route /chat has an unknown field closing (use open, message, close)
+http.serve: WebSocket route "chat" needs a fixed path starting with /
+http.serve: unknown handler part html (use http, ws)

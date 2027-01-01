@@ -1,0 +1,20 @@
+greet = (name, greeting = "Hello") -> "{greeting}, {name}"
+@print(greet("Ana"))
+@print(greet("Bo", "Hi"))
+next = (a, b = a + 1) -> [a, b]
+@print(next(5))
+@print(next(5, 9))
+one = (a = 1) -> a
+@print(one())
+risky = (a, b = 1 / 0) -> a
+r = risky(1)
+@print(message!(r))
+@print(risky(1, 2))
+safe! = (a, b = 1 / 0) -> if(failed?(b), "handled: {message!(b)}", a + b)
+@print(safe!(1))
+@print(safe!(1, 2))
+add = (a, b = 10) -> a + b
+p = add(1, _)
+@print(p(2))
+@print(5 |> add)
+@print(map([1, 2], add))

@@ -1,0 +1,4 @@
+hello
+fs.open: mode must be "read", "write" or "append"
+fs.open: mode must be "read", "write" or "append"
+fs.open: unknown option extra (use mode)

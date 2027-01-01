@@ -1,0 +1,186 @@
+# std:collections: record and list helpers.
+# Use with bind-all: { ... } = @import("std:collections")
+
+# --- records ---
+pick = (record, names) -> reduce(
+  names,
+  {},
+  (acc, key) -> if(
+    has_keys?(record, [key]) ?> set(acc, key, get(record, key)),
+    fail("pick: no such key: {key}"),
+  ),
+)
+
+sort_keys = record -> from_pairs(sort(pairs(record), (a, b) -> first(a) < first(b)))
+
+invert = record -> reduce(pairs(record), {}, (acc, [key, value]) -> {
+  text = str(value)
+  if(
+    not(string?(value) or number?(value)) ?>
+      fail("invert needs values that are text or numbers, got {str(value)}"),
+    has_keys?(acc, [text]) ?> fail("invert: the value {text} appears twice"),
+    set(acc, text, key),
+  )
+})
+
+get_in = (record, path, fallback = nil) -> {
+  value = reduce(
+    path,
+    record,
+    (acc, key) -> if(
+      record?(acc) ?> get_or(acc, key, nil),
+      nil,
+    ),
+  )
+  if(nil?(value) ?> fallback, value)
+}
+
+set_in = (record, path, value) -> if(
+  length(path) == 0 ?> value,
+  nil?(record) ?> set_in({}, path, value),
+  record?(record) ?> set(
+    record,
+    first(path),
+    set_in(get_or(record, first(path), nil), rest(path), value),
+  ),
+  fail("set_in: cannot set into a non-record"),
+)
+
+deep_merge = (a, b) -> if(
+  record?(a) and record?(b) ?>
+    reduce(
+      pairs(b),
+      a,
+      (acc, [key, value]) -> set(acc, key, deep_merge(get_or(acc, key, nil), value)),
+    ),
+  b,
+)
+
+map_values = (record, f) -> from_pairs(map(pairs(record), ([key, value]) -> [key, f(value)]))
+
+index_by = (xs, key_fn, resolve = nil) -> reduce(
+  xs,
+  {},
+  (acc, item) -> index_add(acc, str(key_fn(item)), item, resolve),
+)
+
+index_add = (acc, key, item, resolve) -> if(
+  not(has_keys?(acc, [key])) ?> set(acc, key, item),
+  nil?(resolve) ?> fail("index_by: duplicate key: {key}"),
+  set(acc, key, resolve(get(acc, key), item)),
+)
+
+keep_first = (existing, new) -> existing
+
+keep_last = (existing, new) -> new
+
+# --- lists ---
+chunk = (xs, size) -> if(
+  size <= 0 ?> fail("chunk needs a size above 0, got {size}"),
+  map(range(0, ceil(length(xs) / size)), i -> take(drop(xs, i * size), size)),
+)
+
+flatten = xs -> reduce(xs, [], (acc, item) -> concat(acc, if(list?(item) ?> item, [item])))
+
+partition = (xs, test) -> {
+  yes: filter(xs, test),
+  no: filter(xs, item -> not(test(item))),
+}
+
+intersperse = (xs, sep) -> drop(flatten(map(xs, item -> [sep, item])), 1)
+
+reverse = value -> if(
+  list?(value) ?> map(range(0, length(value)), i -> nth(value, length(value) - 1 - i)),
+  string?(value) ?> join(
+    map(range(0, length(value)), i -> slice(value, length(value) - 1 - i, length(value) - i)),
+    "",
+  ),
+  fail("reverse needs a list or a string, got {str(value)}"),
+)
+
+count_by = (xs, f) -> reduce(xs, {}, (acc, item) -> count_add(acc, str(f(item))))
+
+count_add = (acc, key) -> set(acc, key, get_or(acc, key, 0) + 1)
+
+frequencies = xs -> count_by(xs, item -> item)
+
+# --- set operations ---
+# A "seen" record maps a value's canonical text to the values with that
+# text; == decides within one entry. Equal values always get the same
+# text, so a lookup is a record access plus a few comparisons.
+canon = value -> if(
+  string?(value) ?> "s{length(value)}:{value}",
+  number?(value) ?> "n:{value}",
+  bool?(value) ?> "b:{value}",
+  nil?(value) ?> "nil",
+  list?(value) ?> '[' + join(map(value, canon), ",") + ']',
+  record?(value) ?> '{' + join(
+    map(
+      sort(keys(value), (a, b) -> a < b),
+      key -> "s{length(key)}:{key}={canon(get(value, key))}",
+    ),
+    ",",
+  ) + '}',
+  handle?(value) ?> str(value),
+  "function",
+)
+
+seen_has? = (seen, item) -> any?(get_or(seen, canon(item), []), candidate -> candidate == item)
+
+seen_add = (seen, item) -> {
+  text = canon(item)
+  set(seen, text, append(get_or(seen, text, []), item))
+}
+
+seen_of = xs -> reduce(xs, {}, seen_add)
+
+unique = xs -> {
+  result = reduce(
+    xs,
+    {seen: {}, out: []},
+    (state, item) -> if(
+      seen_has?(state.seen, item) ?> state,
+      {seen: seen_add(state.seen, item), out: append(state.out, item)},
+    ),
+  )
+  result.out
+}
+
+union = (xs, ys) -> unique(concat(xs, ys))
+
+intersection = (xs, ys) -> {
+  seen = seen_of(ys)
+  unique(filter(xs, item -> seen_has?(seen, item)))
+}
+
+difference = (xs, ys) -> {
+  seen = seen_of(ys)
+  unique(filter(xs, item -> not(seen_has?(seen, item))))
+}
+
+symmetric_difference = (xs, ys) -> concat(difference(xs, ys), difference(ys, xs))
+
+{
+  pick,
+  sort_keys,
+  invert,
+  get_in,
+  set_in,
+  deep_merge,
+  map_values,
+  index_by,
+  keep_first,
+  keep_last,
+  chunk,
+  flatten,
+  unique,
+  partition,
+  intersperse,
+  difference,
+  intersection,
+  union,
+  symmetric_difference,
+  reverse,
+  count_by,
+  frequencies,
+}

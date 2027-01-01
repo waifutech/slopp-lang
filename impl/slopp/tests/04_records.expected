@@ -1,0 +1,23 @@
+{name: "Ana", age: 30}
+Ana
+30
+true
+no field "missing" in record; it has: ["name", "age"]
+Ana
+true
+no key "missing" in record; it has: ["name", "age"]
+none
+31
+30
+{name: "Ana", age: 31, city: "Paris"}
+{name: "Ana"}
+true
+false
+false
+["name", "age"]
+["Ana", 30]
+true
+false
+{"a b": 1}
+{}
+42

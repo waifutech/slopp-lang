@@ -1,0 +1,166 @@
+# std:router: send each request to a handler by method and path.
+#   router = @import("std:router")
+#   app = router.Routes({
+#     "GET /users/:id": req -> "user {req.params.id}",
+#     "POST /users": create,
+#     "/files/*": req -> "file {req.params.rest}",
+#   })
+#   server = @http.serve(8080, app)
+# A route is "METHOD /path" or "/path" (any method). ":name" matches one
+# segment and lands in req.params.name; a final "*" matches the rest
+# (req.params.rest). The most specific route wins, whatever the order:
+# a fixed segment beats ":name", which beats "*". No route for the path
+# gives 404; a route for the path but not the method gives 405.
+# A WebSocket route is "/path": {ws: {open, message, close}}, with a fixed
+# path and no method; routes then returns {http, ws} for @http.serve.
+
+segments = path -> filter(split(path, "/"), segment -> segment != "")
+
+segment_kind = segment -> if(
+  segment == "*" ?> 2,
+  starts_with?(segment, ":") ?> 1,
+  0,
+)
+
+segment_shape = segment -> if(
+  segment == "*" ?> "*",
+  starts_with?(segment, ":") ?> ":",
+  segment,
+)
+
+bad_route = key -> fail("routes: bad route \"{key}\"; write \"GET /path\" or \"/path\"")
+
+parse_route = (key, handler) -> {
+  parts = filter(split(trim(key), " "), part -> part != "")
+  method = if(length(parts) == 2 ?> first(parts), nil)
+  path = if(length(parts) > 0 ?> last(parts), "")
+  segs = segments(path)
+  star_at = find_index(segs, segment -> segment == "*")
+  is_ws = record?(handler) and has_keys?(handler, ["ws"])
+  if(
+    length(parts) < 1 or length(parts) > 2 ?> bad_route(key),
+    not(nil?(method)) and method != upper(method) ?> bad_route(key),
+    not(starts_with?(path, "/")) ?> bad_route(key),
+    not(nil?(star_at)) and star_at != length(segs) - 1 ?>
+      fail("routes: \"*\" must be the last part of \"{key}\""),
+    any?(segs, segment -> segment == ":") ?>
+      fail("routes: \":\" needs a name in \"{key}\", like :id"),
+    is_ws and (
+      not(nil?(method)) or any?(
+        segs,
+        segment -> segment == "*" or starts_with?(segment, ":"),
+      )
+    ) ?>
+      fail("routes: WebSocket route \"{key}\" needs a fixed path and no method, like \"/chat\""),
+    is_ws ?> {key: key, ws: handler.ws, path: path},
+    not(function?(handler)) ?> fail("routes: \"{key}\" needs a function that takes the request"),
+    {
+      key: key,
+      method: method,
+      segs: segs,
+      rank: join(map(segs, segment -> str(segment_kind(segment))), ""),
+      shape: join(map(segs, segment_shape), "/"),
+      handler: handler,
+    },
+  )
+}
+
+overlaps = (a, b) -> a.shape == b.shape and (a.method == b.method or nil?(a.method) or nil?(b.method))
+
+# check_overlaps returns the routes, or a failure naming two that collide.
+check_overlaps = route_list -> {
+  clash_at = find_index(
+    range(0, length(route_list)),
+    i -> any?(drop(route_list, i + 1), other -> overlaps(nth(route_list, i), other)),
+  )
+  if(nil?(clash_at) ?> route_list, {
+    first_route = nth(route_list, clash_at)
+    second_route = find(drop(route_list, clash_at + 1), other -> overlaps(first_route, other))
+    fail("routes: \"{first_route.key}\" and \"{second_route.key}\" overlap")
+  })
+}
+
+# bind matches the fixed and :name segments, returning the params or nil.
+bind = (pattern, request_segs) -> reduce(range(0, length(pattern)), {}, (params, i) -> {
+  part = nth(pattern, i)
+  segment = nth(request_segs, i)
+  if(
+    nil?(params) ?> nil,
+    starts_with?(part, ":") ?> set(params, slice(part, 1), segment),
+    part == segment ?> params,
+    nil,
+  )
+})
+
+matches_route = (route, request_segs) -> {
+  pattern = route.segs
+  star = not(empty?(pattern)) and last(pattern) == "*"
+  fixed = if(
+    star ?> take(pattern, length(pattern) - 1),
+    pattern,
+  )
+  if(
+    star and length(request_segs) < length(fixed) ?> nil,
+    not(star) and length(request_segs) != length(fixed) ?> nil,
+    star ?> {
+      params = bind(fixed, request_segs)
+      if(
+        nil?(params) ?> nil,
+        set(params, "rest", join(drop(request_segs, length(fixed)), "/")),
+      )
+    },
+    bind(fixed, request_segs),
+  )
+}
+
+append_once = (xs, item) -> if(
+  any?(xs, existing -> existing == item) ?> xs,
+  append(xs, item),
+)
+
+run_best = (hits, req) -> {
+  best = min_by(hits, hit -> hit.route.rank)
+  best.route.handler({...req, params: best.params})
+}
+
+dispatch = (route_list, req) -> {
+  segs = segments(req.path)
+  hits = filter(
+    map(route_list, route -> {route: route, params: matches_route(route, segs)}),
+    hit -> not(nil?(hit.params)),
+  )
+  matched = filter(hits, hit -> nil?(hit.route.method) or hit.route.method == req.method)
+  allowed = sort(
+    reduce(hits, [], (acc, hit) -> append_once(acc, hit.route.method)),
+    (a, b) -> a < b,
+  )
+  if(
+    length(hits) == 0 ?> {status: 404, body: "not found"},
+    length(matched) == 0 ?> {
+      status: 405,
+      headers: {allow: join(allowed, ", ")},
+      body: "method not allowed",
+    },
+    run_best(matched, req),
+  )
+}
+
+ws_route? = route -> has_keys?(route, ["ws"])
+
+Routes = table -> {
+  parsed = map(pairs(table), ([key, handler]) -> parse_route(key, handler))
+  bad = failures(parsed)
+  http_routes = if(
+    length(bad) > 0 ?> first(bad),
+    check_overlaps(filter(parsed, route -> not(ws_route?(route)))),
+  )
+  ws = filter(parsed, ws_route?)
+  http = req -> dispatch(http_routes, req)
+  if(
+    failed?(http_routes) ?> http_routes,
+    length(ws) == 0 ?> http,
+    {http: http, ws: from_pairs(map(ws, route -> [route.path, route.ws]))},
+  )
+}
+
+{ Routes }

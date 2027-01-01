@@ -1,0 +1,2 @@
+s = @random.seeded(1)
+@print(s.next)

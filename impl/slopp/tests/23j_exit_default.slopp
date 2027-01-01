@@ -1,0 +1,5 @@
+#: caps exit
+stop = @exit
+@print("bound")
+stop()
+@print("not reached")

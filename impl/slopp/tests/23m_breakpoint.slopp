@@ -1,0 +1,9 @@
+#: caps debug.pause, debug.breakpoint
+@debug.breakpoint(6)
+total = reduce([1, 2], 0, (acc, n) -> {
+  # line 4
+  s = acc + n
+  s * 1
+})
+@print(total)
+#: families host:cli host:repl

@@ -1,0 +1,3 @@
+shout = s -> upper(s) + "!"
+whisper = s -> lower(s)
+{ shout, whisper }

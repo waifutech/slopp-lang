@@ -1,0 +1,29 @@
+#: families meta
+total = 2 + 3
+f = (a) -> @meta.current_frame().function
+@print(@meta.type(1))
+@print(@meta.type("s"))
+@print(@meta.type(fail("x")))
+@print(@meta.type(nil))
+@print(@meta.type([1]))
+@print(@meta.type({}))
+@print(@meta.type(f))
+@print(@meta.type(true))
+@print(@meta.value("total"))
+@print(@meta.source("total"))
+@print(@meta.defined?("total"))
+@print(@meta.defined?("nope"))
+@print(failed?(@meta.value("nope")))
+@print(f(1))
+@print(@meta.current_frame().function)
+@print(failed?(@meta.caller_frame()))
+@print(length(@meta.frames()))
+h = () -> @meta.caller_frame().function
+@print(h())
+g = () -> {
+  local = 1
+  @meta.bindings()
+}
+@print(g())
+@print(failed?(@meta.source("map")))
+@print(failed?(@meta.source("a")))

@@ -1,0 +1,21 @@
+number
+string
+failure
+nil
+list
+record
+function
+bool
+5
+2 + 3
+true
+false
+true
+f
+<top>
+true
+1
+<top>
+["f", "g", "h", "local", "total"]
+true
+true

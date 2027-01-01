@@ -1,0 +1,119 @@
+# std:strings: text helpers. Positions and lengths count characters.
+# Use with bind-all: { ... } = @import("std:strings")
+
+chars = s -> map(range(0, length(s)), i -> slice(s, i, i + 1))
+
+repeat = (s, n) -> if(
+  n < 0 ?> fail("repeat needs a count that isn't negative, got {n}"),
+  join(map(range(0, n), i -> s), ""),
+)
+
+pad_start = (s, n, ch = " ") -> if(
+  length(ch) != 1 ?> fail("pad_start needs a single padding character, got \"{ch}\""),
+  length(s) >= n ?> s,
+  repeat(ch, n - length(s)) + s,
+)
+
+pad_end = (s, n, ch = " ") -> if(
+  length(ch) != 1 ?> fail("pad_end needs a single padding character, got \"{ch}\""),
+  length(s) >= n ?> s,
+  "{s}{repeat(ch, n - length(s))}",
+)
+
+capitalize = s -> upper(slice(s, 0, 1)) + lower(slice(s, 1))
+
+upper? = c -> c != lower(c)
+lower? = c -> c != upper(c)
+separator? = c -> contains?(" -_.\t\n", c)
+space? = c -> trim(c) == ""
+
+# words splits on separators and at case changes: "fooBar" -> foo, Bar;
+# an acronym is one word: "HTTPServer" -> HTTP, Server.
+words = s -> {
+  cs = chars(s)
+  size = length(cs)
+  state = reduce(range(0, size), {done: [], cur: ""}, (state, i) -> {
+    c = nth(cs, i)
+    prev = if(
+      i > 0 ?> nth(cs, i - 1),
+      "",
+    )
+    next = if(
+      i + 1 < size ?> nth(cs, i + 1),
+      "",
+    )
+    boundary = state.cur != "" and upper?(c) and (not(upper?(prev)) or lower?(next))
+    if(
+      separator?(c) ?> if(
+        state.cur == "" ?> state,
+        {done: append(state.done, state.cur), cur: ""},
+      ),
+      boundary ?> {done: append(state.done, state.cur), cur: c},
+      {done: state.done, cur: state.cur + c},
+    )
+  })
+  if(
+    state.cur == "" ?> state.done,
+    append(state.done, state.cur),
+  )
+}
+
+camel_case = s -> {
+  parts = map(words(s), lower)
+  if(
+    parts == [] ?> "",
+    first(parts) + join(map(rest(parts), capitalize), ""),
+  )
+}
+
+kebab_case = s -> join(map(words(s), lower), "-")
+
+snake_case = s -> join(map(words(s), lower), "_")
+
+start_case = s -> join(map(words(s), capitalize), " ")
+
+# split_on is split that also accepts an empty separator (found at 0 and at the end).
+split_on = (s, sub) -> if(
+  sub == "" ?> ["", s],
+  split(s, sub),
+)
+
+index_of = (s, sub) -> {
+  parts = split_on(s, sub)
+  if(length(parts) == 1 ?> nil, length(first(parts)))
+}
+
+last_index_of = (s, sub) -> {
+  parts = split_on(s, sub)
+  if(length(parts) == 1 ?> nil, length(s) - length(last(parts)) - length(sub))
+}
+
+trim_start = s -> slice(s, length(take_while(chars(s), space?)))
+
+trim_end = s -> {
+  cs = chars(s)
+  size = length(cs)
+  trailing = length(take_while(range(0, size), i -> space?(nth(cs, size - 1 - i))))
+  slice(s, 0, size - trailing)
+}
+
+occurrences = (s, sub) -> if(
+  sub == "" ?> fail("occurrences needs a non-empty text to look for"),
+  length(split(s, sub)) - 1,
+)
+
+{
+  pad_start,
+  pad_end,
+  capitalize,
+  camel_case,
+  kebab_case,
+  snake_case,
+  start_case,
+  repeat,
+  index_of,
+  last_index_of,
+  trim_start,
+  trim_end,
+  occurrences,
+}

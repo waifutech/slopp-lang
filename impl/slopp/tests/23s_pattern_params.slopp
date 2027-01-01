@@ -1,0 +1,20 @@
+r = {b: 2, a: 1}
+@print(pairs(r) |> map(([k, v]) -> "{k}={v}"))
+users = [{name: "Ana", age: 30}, {name: "Bo", age: 4}]
+@print(users |> map(({name, age}) -> "{name} ({age})"))
+@print(reduce(pairs(r), {}, (acc, [k, v]) -> set(acc, k, v * 10)))
+f = ([a, _, ...rest], {x: y, ...more}, z = 9) -> [a, rest, y, more, z]
+@print(f([1, 2, 3, 4], {x: 5, w: 6}))
+g = ({a} = {a: 7}) -> a
+@print([g(), g({b: 1})])
+h = ([a, b]) -> {
+  @print(@meta.bindings() |> filter(n -> n == "a" or n == "b"))
+  a + b
+}
+@print(h([1, 2]))
+@print(message!(h([1])))
+@print(message!(h({a: 1})))
+x = 1
+s = ([x]) -> x
+@print([s([2]), x])
+@print(h(fail("boom")) |> otherwise!("handled"))

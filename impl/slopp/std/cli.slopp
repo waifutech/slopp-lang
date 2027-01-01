@@ -1,0 +1,202 @@
+# std:cli: command-line flags, declared as data; a standard main boundary. Use as a record:
+#   cli = @import("std:cli")
+#   opts = cli.parse_args(@args(), {name: {help: "who"}, times: {type: "number", default: 1, short: "n"}}, "Greets people")
+# Flags: --name=value, --name value, -n value, -n=value, --flag (bools). Other arguments come
+# back under positional. --help, an unknown flag or a bad value give a failure whose
+# message includes the usage text. `short` gives a one-letter alias.
+#
+#   cli.run(main, {name: "tool"})   calls main(); on a failure prints "tool: <message>"
+#                                   to stderr and exits 1. @exit inside main keeps its code.
+#   cli.commands(argv, spec, description, {default, usage})
+#                                   dispatches argv[0] to spec[cmd].run(args): "help"/"--help"
+#                                   prints the usage and returns nil (needs @print); an empty
+#                                   argv runs the default command when one is named, else
+#                                   fails with the usage; an unknown command fails with
+#                                   "unknown command: X" plus the usage.
+
+type_of = flag -> get_or(flag, "type", "string")
+
+flag_label = (name, flag) -> {
+  kind = type_of(flag)
+  long = if(kind == "bool" ?> "--{name}", "--{name}=<{kind}>")
+  if(has_keys?(flag, ["short"]) ?> "-{get(flag, 'short')}, {long}", long)
+}
+
+usage = (spec, description) -> {
+  flag_rows = map(keys(spec), name -> {
+    flag = get(spec, name)
+    help = get_or(flag, "help", "")
+    default_text = if(has_keys?(flag, ["default"]) ?> " (default {get(flag, 'default')})", "")
+    "  {flag_label(name, flag)}  {help}{default_text}"
+  })
+  help_line = join(append(flag_rows, "  --help  show this text"), "\n")
+  "{description}\n\nflags:\n{help_line}"
+}
+
+defaults = spec -> reduce(keys(spec), {}, (result, name) -> {
+  flag = get(spec, name)
+  value = if(
+    has_keys?(flag, ["default"]) ?> get(flag, "default"),
+    type_of(flag) == "bool" ?> false,
+    nil,
+  )
+  set(result, name, value)
+})
+
+short_map = spec -> reduce(keys(spec), {}, (mapping, name) -> {
+  flag = get(spec, name)
+  if(not(has_keys?(flag, ["short"])) ?> mapping, {
+    short = str(get(flag, "short"))
+
+    fail("flag --{name} short must be one character") if length(short) != 1
+    fail("short flag -{short} is used twice") if has_keys?(mapping, [short])
+
+    set(mapping, short, name)
+  })
+})
+
+convert = (name, kind, value, use) -> if(
+  kind == "number" ?> {
+    n = num(value)
+    if(failed?(n) ?> fail("--{name} needs a number, got {value}\n\n{use}"), n)
+  },
+  kind == "bool" ?> if(
+    value == "true" ?> true,
+    value == "false" ?> false,
+    fail("--{name} needs true or false, got {value}\n\n{use}"),
+  ),
+  value,
+)
+
+# put stores a flag's value and moves on by n arguments (a failed value
+# is returned as is).
+put = (state, name, value, count) -> {
+  ...state,
+  i: state.i + count,
+  values: set(state.values, name, value),
+}
+
+long_step = (argv, spec, use, arg, state) -> {
+  body = slice(arg, 2)
+  parts = split(body, "=")
+  name = first(parts)
+  known = has_keys?(spec, [name])
+  kind = if(
+    known ?> type_of(get(spec, name)),
+    "",
+  )
+  inline = length(parts) > 1
+  if(
+    arg == "--help" ?> fail(use),
+    not(known) ?> fail("unknown flag --{name}\n\n{use}"),
+    inline ?> put(state, name, convert(name, kind, join(rest(parts), "="), use), 1),
+    kind == "bool" ?> put(state, name, true, 1),
+    state.i + 1 >= length(argv) ?> fail("--{name} needs a value\n\n{use}"),
+    put(state, name, convert(name, kind, nth(argv, state.i + 1), use), 2),
+  )
+}
+
+short_step = (argv, spec, use, arg, state, short_flags) -> {
+  body = slice(arg, 1)
+  short = slice(body, 0, 1)
+  tail = slice(body, 1, length(body))
+  short_known = has_keys?(short_flags, [short])
+  name = if(
+    short_known ?> get(short_flags, short),
+    "",
+  )
+  flag_known = short_known and has_keys?(spec, [name])
+  kind = if(
+    flag_known ?> type_of(get(spec, name)),
+    "",
+  )
+  inline = starts_with?(tail, "=")
+  if(
+    not(short_known) ?> fail("unknown flag -{short}\n\n{use}"),
+    tail != "" and not(inline) ?> fail("unknown flag -{body}\n\n{use}"),
+    inline ?> put(state, name, convert(name, kind, slice(tail, 1, length(tail)), use), 1),
+    kind == "bool" ?> put(state, name, true, 1),
+    state.i + 1 >= length(argv) ?> fail("-{short} needs a value\n\n{use}"),
+    put(state, name, convert(name, kind, nth(argv, state.i + 1), use), 2),
+  )
+}
+
+# step handles argv[i] and returns {i, values, positional}, or a failure.
+step = (argv, spec, use, short_flags) -> state -> {
+  arg = nth(argv, state.i)
+  if(
+    state.rest or arg == "-" or not(starts_with?(arg, "-")) ?> {
+      ...state,
+      i: state.i + 1,
+      positional: append(state.positional, arg),
+    },
+    arg == "--" ?> {...state, i: state.i + 1, rest: true},
+    starts_with?(arg, "--") ?> long_step(argv, spec, use, arg, state),
+    short_step(argv, spec, use, arg, state, short_flags),
+  )
+}
+
+parse_args = (argv, spec, description) -> {
+  use = usage(spec, description)
+  short_flags = short_map(spec)
+  state = loop(
+    {i: 0, values: defaults(spec), positional: [], rest: false},
+    step(argv, spec, use, short_flags),
+    state -> state.i >= length(argv),
+  )
+  {...state.values, positional: state.positional}
+}
+
+run = (f, opts = {}) -> {
+  name = get_or(opts, "name", "")
+  result = f()
+  if(failed?(result) ?> {
+    prefix = if(name == "" ?> "", "{name}: ")
+    @print("{prefix}{message!(result)}", {stderr: true})
+    @exit(1)
+  }, nil)
+}
+
+command_usage = (spec, description) -> {
+  lines = join(
+    map(keys(spec), name -> {
+      help = get_or(get(spec, name), "help", "")
+      "  {name}  {help}"
+    }),
+    "\n",
+  )
+  "{description}\n\ncommands:\n{lines}"
+}
+
+commands = (argv, spec, description, opts = {}) -> {
+  use = if(
+    has_keys?(opts, ["usage"]) ?> get(opts, "usage"),
+    command_usage(spec, description),
+  )
+  command = if(
+    length(argv) > 0 ?> nth(argv, 0),
+    "",
+  )
+  tail = if(
+    length(argv) > 0 ?> drop(argv, 1),
+    [],
+  )
+  if(
+    command == "help" or command == "--help" ?> {
+      @print(use)
+      nil
+    },
+    command == "" and has_keys?(opts, ["default"]) ?> {
+      default_command = get(opts, "default")
+      if(
+        has_keys?(spec, [default_command]) ?> get(get(spec, default_command), "run")([]),
+        fail("unknown command: {default_command}\n\n{use}"),
+      )
+    },
+    command == "" ?> fail(use),
+    not(has_keys?(spec, [command])) ?> fail("unknown command: {command}\n\n{use}"),
+    get(get(spec, command), "run")(tail),
+  )
+}
+
+{ parse_args, run, commands }

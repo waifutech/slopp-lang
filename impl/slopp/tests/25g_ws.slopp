@@ -1,0 +1,25 @@
+#: caps ws.room, ws.connect:example.com, http.serve:0, import:std:
+router = @import("std:router")
+room = @ws.room()
+@print(room)
+@print(@ws.members(room))
+@print(@ws.broadcast(room, "nobody hears this"))
+@print(message!(@ws.broadcast(room, {a: 1})))
+@print(message!(@ws.send(room, "hi")))
+@print(message!(@ws.join("conn", room)))
+@print(message!(@ws.connect("http://example.com/")))
+@print(message!(@ws.connect("ws://other.com/")))
+@print(message!(@ws.receive(nil)))
+app = router.Routes({
+  "GET /": req -> "home",
+  "/chat": {ws: {open: conn -> 0, message: (conn, msg, n) -> n + 1}},
+})
+@print(app.ws)
+@print(app.http({method: "GET", path: "/", query: {}, headers: {}, body: ""}))
+@print(message!(router.Routes({"GET /chat": {ws: {message: (c, m, s) -> s}}})))
+@print(message!(router.Routes({"/rooms/:id": {ws: {message: (c, m, s) -> s}}})))
+@print(message!(@http.serve(0, {ws: {"/chat": {message: msg -> msg}}})))
+@print(message!(@http.serve(0, {ws: {"/chat": {open: c -> 1}}})))
+@print(message!(@http.serve(0, {ws: {"/chat": {message: (c, m, s) -> s, closing: c -> nil}}})))
+@print(message!(@http.serve(0, {ws: {"chat": {message: (c, m, s) -> s}}})))
+@print(message!(@http.serve(0, {html: req -> "x"})))

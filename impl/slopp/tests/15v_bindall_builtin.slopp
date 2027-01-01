@@ -1,0 +1,4 @@
+#: profile shell
+{ ... } = @import("fixtures/shadow.slopp")
+@print(map([1], x -> x))
+#: families host:import

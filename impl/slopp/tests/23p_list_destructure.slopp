@@ -1,0 +1,27 @@
+xs = [1, 2, 3]
+[a, b] = xs
+@print([a, b])
+[first_one, ...others] = xs
+@print(others)
+[_, second_one, _] = xs
+@print(second_one)
+[only, ...none] = [9]
+@print(none)
+f = ys -> {
+  [p, q] = ys
+  p + q
+}
+@print(message!(f([1])))
+g = r -> {
+  [p] = r
+  p
+}
+@print(message!(g({a: 1})))
+h = () -> {
+  [p] = fail("boom")
+  p
+}
+@print(message!(h()))
+[x, y] = [fail("bad"), 2]
+@print(failed?(x))
+@print(y)

@@ -1,0 +1,4 @@
+#: caps random, random.seeded
+#: no-caps random
+@print(caps() |> filter(c -> starts_with?(c, "random")))
+@print(message!(@random.seeded(1)))

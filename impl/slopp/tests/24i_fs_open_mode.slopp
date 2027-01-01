@@ -1,0 +1,7 @@
+#: caps fs.load:fixtures, fs.save:fixtures/scratch
+r = @fs.open("fixtures/hello.txt")
+@print(trim(@bytes.to_text(@stream.read(r))))
+@stream.close(r)
+@print(message!(@fs.open("fixtures/hello.txt", {mode: "rw"})))
+@print(message!(@fs.open("fixtures/hello.txt", {mode: true})))
+@print(message!(@fs.open("fixtures/hello.txt", {mode: "read", extra: 1})))

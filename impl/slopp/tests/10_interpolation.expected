@@ -1,0 +1,12 @@
+Hello, Ana
+Age: 30
+Sum: 3
+Literal: {name}
+{"a": 1}
+raw {name}
+Escaped quote: "hi"
+It's raw
+List: [1, 2]
+Pi: 3.14
+a
+b

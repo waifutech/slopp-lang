@@ -1,0 +1,8 @@
+#: profile shell
+#: families host:import
+@print(length(@import("fixtures/caps.slopp")) == length(caps()))
+@print(@import("fixtures/caps.slopp", {}))
+@print(@eval("caps()"))
+@print(@eval("caps()", {"print": @print}))
+lib = @import("fixtures/printer.slopp")
+lib.shout("hi")

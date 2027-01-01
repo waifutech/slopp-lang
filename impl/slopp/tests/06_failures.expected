@@ -1,0 +1,21 @@
+true
+bad: 5
+fallback
+42
+true
+5
+0
+0
+1
+true
+true
+true
+[Error(a), Error(b)]
+[1, 2]
+true
+true
+true
+division by zero
+6
+must be positive
+true

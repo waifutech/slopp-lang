@@ -1,0 +1,10 @@
+@print(abs(-3))
+@print(abs(2.5))
+@print(without({a: 1, b: 2, c: 3}, "b"))
+@print(without({a: 1, b: 2, c: 3}, ["a", "c"]))
+@print(check(true, "x"))
+@print(message!(check(1 > 2, "too small")))
+@print(@args())
+[1, 2] |> @print
+@print(any?(caps(), c -> c == "print"))
+@print(any?(caps(), c -> c == "fs.load"))

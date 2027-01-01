@@ -1,0 +1,34 @@
+#: caps http.serve:8080, store, json.parse, json.encode
+#: requests fixtures/serve.http
+router = @import("std:router")
+visits = @store()
+show = req -> {
+  @print("showing {req.params.id}")
+  "user {req.params.id}"
+}
+create = req -> {
+  user = @json.parse(req.body)
+  {status: 201, headers: {"content-type": "application/json"}, body: @json.encode({...user, id: 7})}
+}
+app = router.Routes({
+  "GET /": req -> "home",
+  "GET /users/:id": show,
+  "GET /users/new": req -> "new user form",
+  "POST /users": create,
+  "/files/*": req -> "file {req.params.rest}",
+  "GET /visits": req -> str(@store.update(visits, "n", n -> n + 1, 0)),
+  "GET /echo": req -> @json.encode({
+    method: req.method, path: req.path, query: req.query,
+    agent: get(req.headers, "user-agent"), host: req.headers.host, remote: req.remote, id: req.id})
+    + "\nraw query: " + req.raw_query,
+  "GET /boom": req -> fail("kaboom"),
+  "GET /list": req -> [1, 2],
+  "GET /teapot": req -> {status: 418},
+})
+server = @http.serve(8080, app)
+@print(server)
+@print(@http.address(server))
+@print(message!(@http.serve(9090, app)))
+@print(message!(@http.serve(8080, 5)))
+@print(message!(@http.serve(8080, app, {size: 1})))
+@print(message!(server.port))

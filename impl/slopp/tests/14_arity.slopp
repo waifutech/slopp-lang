@@ -1,0 +1,13 @@
+add = (a, b) -> a + b
+
+@print(message!(map([1, 2], add)))
+
+call = f -> f(1)
+@print(message!(call(add)))
+
+call3 = f -> f(1, 2, 3)
+@print(message!(call3(add)))
+
+add1 = add(1, _)
+@print(add1(2))
+@print(map([1, 2], add(10, _)))

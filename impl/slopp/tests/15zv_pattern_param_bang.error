@@ -1,0 +1,3 @@
+exit: nonzero
+line 1
+parameters can't be patterns

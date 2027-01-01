@@ -1,0 +1,84 @@
+# std:path: forward-slash paths as text. Use as a record:
+# path = @import("std:path"), then path.join(["data", "x.csv"]).
+
+strip_end = s -> loop(s, t -> slice(t, 0, length(t) - 1), t -> not(ends_with?(t, "/")) or t == "/")
+strip_start = s -> loop(s, t -> slice(t, 1), t -> not(starts_with?(t, "/")))
+
+join_path = parts -> reduce(
+  parts,
+  "",
+  (acc, part) -> if(
+    acc == "" ?> part,
+    part == "" ?> acc,
+    "{strip_end(acc)}/{strip_start(part)}",
+  ),
+)
+
+segments = path -> {
+  trimmed = if(
+    path != "/" and ends_with?(path, "/") ?> slice(path, 0, length(path) - 1),
+    path,
+  )
+  split(trimmed, "/")
+}
+
+basename = path -> last(segments(path))
+
+dirname = path -> {
+  parts = segments(path)
+  parent = join(take(parts, length(parts) - 1), "/")
+  if(
+    length(parts) == 1 ?> ".",
+    parent == "" ?> "/",
+    parent,
+  )
+}
+
+stem = path -> {
+  base = basename(path)
+  pieces = split(base, ".")
+  if(
+    length(pieces) <= 1 or (length(pieces) == 2 and first(pieces) == "") ?> base,
+    join(take(pieces, length(pieces) - 1), "."),
+  )
+}
+
+# expand replaces a leading ~ or ~/ with $HOME (needs env:HOME only for those paths).
+expand = path -> if(
+  path == "~" ?> {
+    home = @env("HOME")
+    if(nil?(home) ?> fail("path.expand: HOME is not set"), home)
+  },
+  starts_with?(path, "~/") ?> {
+    home = @env("HOME")
+    if(
+      nil?(home) ?> fail("path.expand: HOME is not set"),
+      "{home}{slice(path, 1, length(path))}",
+    )
+  },
+  path,
+)
+
+# normalize collapses //, . and .. segments (absolute paths keep their root).
+normalize = path -> {
+  is_absolute = starts_with?(path, "/")
+  parts = filter(split(path, "/"), part -> part != "" and part != ".")
+  folded = reduce(
+    parts,
+    [],
+    (acc, part) -> if(
+      part == ".." ?> if(
+        length(acc) > 0 and last(acc) != ".." ?> take(acc, length(acc) - 1),
+        if(
+          is_absolute ?> acc,
+          append(acc, ".."),
+        ),
+      ),
+      append(acc, part),
+    ),
+  )
+  out = (if(is_absolute ?> "/", "") + join(folded, "/"))
+  if(out == "" ?> ".", out)
+}
+
+{ join: join_path, basename, dirname, stem, expand, normalize }

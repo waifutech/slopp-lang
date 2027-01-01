@@ -1,0 +1,5 @@
+#: profile shell
+{ ... } = @import("fixtures/textlib.slopp")
+{ ... } = @import("fixtures/textlib2.slopp")
+@print(shout("x"))
+#: families host:import

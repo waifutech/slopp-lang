@@ -1,0 +1,10 @@
+#: caps sleep, timeout
+@print(message!(@timeout(0.05, () -> @sleep(5))))
+@print(@timeout(1, () -> 42))
+@print(message!(@timeout(1, () -> fail("inner"))))
+@print(message!(@timeout(0.05, () -> loop(0, n -> n + 1, n -> false))))
+@print(message!(@timeout(0.05, () -> @timeout(5, () -> @sleep(5)))))
+@print(message!(@timeout(5, () -> @timeout(0.05, () -> @sleep(5)))))
+@print(@timeout(0.05, () -> @sleep(5)) |> otherwise!("fallback"))
+@print(message!(@timeout(0, () -> 1)))
+@print(message!(@timeout(1, x -> x)))

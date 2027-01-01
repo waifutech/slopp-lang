@@ -1,0 +1,9 @@
+[1, 2]
+[2, 3]
+2
+[]
+destructuring needs at least 2 items, got 1
+destructuring needs a list, got a record
+boom
+true
+2

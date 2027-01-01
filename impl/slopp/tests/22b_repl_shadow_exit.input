@@ -1,0 +1,7 @@
+x = 1
+f = () -> x
+x = 2
+x
+f()
+@exit(3)
+@print("not reached")

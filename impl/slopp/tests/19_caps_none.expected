@@ -1,0 +1,5 @@
+["print"]
+true
+unknown capability: fs.load
+true
+print works

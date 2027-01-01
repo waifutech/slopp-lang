@@ -1,0 +1,3 @@
+exit: nonzero
+line 3
+bind-all needs @import with a literal path

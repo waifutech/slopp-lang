@@ -1,0 +1,6 @@
+f = x -> {
+  check(x > 0, "positive please")
+  x
+}
+f(-1)
+@print("after")

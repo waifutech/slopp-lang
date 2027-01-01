@@ -1,0 +1,7 @@
+y
+x * 10
+:frame 1
+z
+failed?(@fs.load("fixtures/hello.txt"))
+nil
+:c

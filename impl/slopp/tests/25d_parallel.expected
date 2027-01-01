@@ -1,0 +1,12 @@
+[2, "two", Error(three), [4]]
+[]
+200
+true
+[1, 4, 9, 16, 25]
+timed out after 0.1s
+parallel needs a list of functions, got a record
+parallel: item 2 is a number, not a function that takes no arguments
+parallel: item 1 is a function, not a function that takes no arguments
+parallel needs max as a positive whole number or nil
+parallel: unknown option limit (use max)
+[1]

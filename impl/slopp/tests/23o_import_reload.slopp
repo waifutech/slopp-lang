@@ -1,0 +1,8 @@
+#: caps fs.save:fixtures/scratch, fs.delete:fixtures/scratch, import:fixtures/scratch
+#: families host:import
+@fs.save("fixtures/scratch/mod.slopp", "1")
+@print(@import("fixtures/scratch/mod.slopp"))
+@print(@import("fixtures/scratch/mod.slopp"))
+@fs.save("fixtures/scratch/mod.slopp", "22")
+@print(@import("fixtures/scratch/mod.slopp"))
+@fs.delete("fixtures/scratch/mod.slopp")

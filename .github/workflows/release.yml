@@ -1,0 +1,119 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: impl/slopp/go.sum
+      - name: Test
+        working-directory: impl/slopp
+        run: |
+          go test -count=1 ./...
+          go run ./cmd/slopp --conformance
+          go run ./cmd/slopp fmt --check std
+
+  build:
+    name: build-${{ matrix.target }}
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            goos: linux
+            goarch: amd64
+          - target: linux-arm64
+            goos: linux
+            goarch: arm64
+          - target: macos-x86_64
+            goos: darwin
+            goarch: amd64
+          - target: macos-arm64
+            goos: darwin
+            goarch: arm64
+          - target: windows-x86_64
+            goos: windows
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: impl/slopp/go.sum
+      - name: Build archive
+        shell: bash
+        working-directory: impl/slopp
+        run: |
+          set -euo pipefail
+          version="0.3.0-draft"
+          case "$GITHUB_REF" in
+            refs/tags/v*) version="${GITHUB_REF_NAME#v}" ;;
+            refs/tags/*) echo "release tags must start with v" >&2; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/dist"
+          ext=""
+          if [ "${{ matrix.goos }}" = "windows" ]; then ext=".exe"; fi
+          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} CGO_ENABLED=0 \
+            go build -trimpath -ldflags "-s -w -X main.profile=shell -X github.com/waifutech/slopp-lang/impl/slopp.Version=${version}" \
+            -o "$RUNNER_TEMP/dist/slopp${ext}" ./cmd/slopp
+          cd "$RUNNER_TEMP/dist"
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            zip -q "slopp-${{ matrix.target }}.zip" slopp.exe
+          else
+            tar -czf "slopp-${{ matrix.target }}.tar.gz" slopp
+          fi
+          rm -f slopp slopp.exe
+          ls -lh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ runner.temp }}/dist/*
+
+  publish:
+    name: publish
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Checksums and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          for f in slopp-*; do
+            case "$f" in *.sha256) continue ;; esac
+            sha256sum "$f" > "$f.sha256"
+          done
+          ls -lh
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $tag already exists; refusing to overwrite artifacts" >&2
+            exit 1
+          fi
+          gh release create "$tag" ./* --title "$tag" --generate-notes --repo "$GITHUB_REPOSITORY"

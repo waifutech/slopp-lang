@@ -1,0 +1,3 @@
+#: profile sandbox
+#: caps import:fixtures
+@print(failed?(@import("fixtures/needs_print.slopp", {})))

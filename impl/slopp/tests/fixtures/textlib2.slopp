@@ -1,0 +1,3 @@
+shout = s -> "two"
+loud = s -> upper(s)
+{ shout, loud }

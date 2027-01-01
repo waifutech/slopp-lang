@@ -1,0 +1,23 @@
+#: caps parallel, store, sleep, timeout, now
+@print(@parallel([() -> 1 + 1, () -> "two", () -> fail("three"), () -> [4]]))
+@print(@parallel([]))
+s = @store()
+bump = () -> loop(0, i -> {
+  @store.update(s, "n", n -> n + 1, 0)
+  i + 1
+}, i -> i == 10)
+@parallel(map(range(0, 20), i -> bump))
+@print(@store.get(s, "n"))
+nap = () -> @sleep(0.2)
+naps = map(range(0, 10), i -> nap)
+t = @now()
+@parallel(naps)
+@print(@now() - t < 2)
+@print(@parallel(map(range(1, 6), i -> () -> i * i), {max: 2}))
+@print(message!(@timeout(0.1, () -> @parallel([() -> @sleep(5), () -> 1]))))
+@print(message!(@parallel({a: () -> 1})))
+@print(message!(@parallel([() -> 1, 2])))
+@print(message!(@parallel([x -> x])))
+@print(message!(@parallel([], {max: 0})))
+@print(message!(@parallel([], {limit: 2})))
+@print(@parallel([() -> 1], {max: nil}))

@@ -1,0 +1,1 @@
+f = (a, b = otherwise!(a, 0)) -> b

@@ -1,0 +1,4 @@
+@print("before")
+total = 10 / 0
+@print(total + 1)
+@print("after")

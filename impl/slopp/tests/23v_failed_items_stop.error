@@ -1,0 +1,4 @@
+exit: nonzero
+bad 2
+line 1
+check_item, called at line 2

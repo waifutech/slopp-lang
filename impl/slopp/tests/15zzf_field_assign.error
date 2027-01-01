@@ -1,0 +1,4 @@
+exit: nonzero
+line 2
+records can't be changed
+{...r, a: ...}

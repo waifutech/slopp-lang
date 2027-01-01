@@ -1,0 +1,27 @@
+grade = n -> if(
+  n >= 90, "A",
+  n >= 80, "B",
+  n >= 70, "C",
+  "F"
+)
+@print(map([95, 85, 72, 10], grade))
+cache = {ana: 1}
+lookup = name -> if(
+  has_keys?(cache, [name]), get(cache, name),
+  name == "", fail("name is required"),
+  {
+    @print("computing {name}")
+    length(name) * 10
+  }
+)
+@print(lookup("ana"))
+@print(message!(lookup("")))
+@print(lookup("bob"))
+loud = () -> {
+  @print("ran")
+  true
+}
+@print(if(true, "first", loud(), "second", "none"))
+@print(if(false, 1, 2))
+@print(message!(if(false, 1, "yes", 2, 3)))
+@print(message!(if(fail("bad test"), 1, 2)))

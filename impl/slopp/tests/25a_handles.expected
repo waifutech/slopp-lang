@@ -1,0 +1,13 @@
+<random 1>
+seq: <random 1>
+[true, false, false, true, false]
+s.next: a handle has no fields; call its operations as capabilities, e.g. @random.next(s)
+json.encode: cannot encode a handle
+yaml.encode: cannot encode a handle
+keys needs a record, got a handle
+cannot spread a handle into a record
+[<random 1>, <random 2>]
+[<random 1>]
+true
+true
+true

@@ -1,0 +1,3 @@
+@print("before")
+@print(fail("oops"))
+@print("after")

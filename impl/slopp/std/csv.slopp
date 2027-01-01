@@ -1,0 +1,155 @@
+# std:csv: comma-separated text <-> a list of records. Use as a record:
+# csv = @import("std:csv"), then csv.parse(text), csv.encode(rows).
+# The first row is the header; every field is text (use num to convert).
+
+# The parser walks the text line by line. Lines without quotes take a fast
+# path that splits on the delimiter directly; lines with quotes (or lines
+# continuing a quoted field) split on quotes into chunks and only inspect
+# chunks that are outside quotes.
+start = {rows: [], row: [], field: "", quoted: false, closed: false}
+
+end_line = state -> if(
+  state.quoted ?>
+    {...state, field: state.field + "\n"},
+  {
+    ...state,
+    rows: append(state.rows, append(state.row, state.field)),
+    row: [],
+    field: "",
+    closed: false,
+  },
+)
+
+# parse_unquoted handles a complete line with no quotation marks and not
+# inside a quoted field: carriage returns are dropped and the line is split
+# directly by the delimiter.
+parse_unquoted = (line, state, delim) -> {
+  clean = replace(line, "\r", "")
+  fields = if(
+    clean == "" ?> [""],
+    split(clean, delim),
+  )
+  {
+    ...state,
+    rows: append(state.rows, fields),
+    row: [],
+    field: "",
+    quoted: false,
+    closed: false,
+  }
+}
+
+# quote_state consumes one double quote at a chunk boundary.
+quote_state = state -> if(
+  state.quoted ?> {...state, quoted: false, closed: true},
+  state.closed ?> {...state, quoted: true, closed: false, field: state.field + '"'},
+  state.field == "" ?> {...state, quoted: true, closed: false},
+  {...state, field: state.field + '"', closed: false},
+)
+
+# outside_chunk consumes a quote-free chunk when not inside quoted text.
+outside_chunk = (chunk, state, delim) -> {
+  clean = replace(chunk, "\r", "")
+  if(clean == "" ?> state, {
+    pieces = split(clean, delim)
+    n = length(pieces)
+    if(n == 1 ?> {...state, field: state.field + clean, closed: false}, {
+      done = concat(
+        [state.field + first(pieces)],
+        take(drop(pieces, 1), n - 2),
+      )
+      {
+        ...state,
+        row: concat(state.row, done),
+        field: last(pieces),
+        closed: false,
+      }
+    })
+  })
+}
+
+inside_chunk = (chunk, state) -> if(
+  chunk == "" ?> state,
+  {...state, field: state.field + chunk},
+)
+
+process_chunk = (chunk, state, delim) -> if(
+  state.quoted ?> inside_chunk(chunk, state),
+  outside_chunk(chunk, state, delim),
+)
+
+# parse_quoted handles a line containing quotes, or any line while a quoted
+# field is open. Splitting on quotes gives the outside/inside chunks; each
+# chunk is processed as a whole instead of character by character.
+parse_quoted = (line, state, delim) -> {
+  segments = split(line, '"')
+  first_state = process_chunk(first(segments), state, delim)
+  final_state = reduce(
+    rest(segments),
+    first_state,
+    (st, segment) -> process_chunk(segment, quote_state(st), delim),
+  )
+  end_line(final_state)
+}
+
+parse_line = (line, state, delim) ->
+  if(
+    state.quoted or contains?(line, '"') ?> parse_quoted(line, state, delim),
+    parse_unquoted(line, state, delim),
+  )
+
+parse_rows = (text, delim) -> {
+  state = reduce(split(text, "\n"), start, (state, line) -> parse_line(line, state, delim))
+  rows = state.rows
+  if(
+    state.quoted ?> fail("csv.parse: a quoted field is never closed"),
+    if(
+      rows != [] and last(rows) == [""] ?> take(rows, length(rows) - 1),
+      rows,
+    ),
+  )
+}
+
+parse = (text, delimiter = ",") -> {
+  rows = parse_rows(text, delimiter)
+  if(
+    rows == [] ?> [],
+    to_records(first(rows), rest(rows)),
+  )
+}
+
+to_records = (header, rows) -> map(range(0, length(rows)), i -> {
+  row = nth(rows, i)
+  if(
+    length(row) != length(header) ?>
+      fail("csv.parse: row {i + 2} has {length(row)} fields, the header has {length(header)}"),
+    from_pairs(zip(header, row)),
+  )
+}) |> first_failure_or_all
+
+# first_failure_or_all returns the first failure in the list, or the list.
+first_failure_or_all = xs -> {
+  failure = find(xs, failed?)
+  if(nil?(failure) ?> xs, failure)
+}
+
+quote_field = (value, delim) -> {
+  s = if(nil?(value) ?> "", str(value))
+  if(
+    contains?(s, delim) or contains?(s, '"') or contains?(s, "\n") or contains?(s, "\r") ?>
+      '"' + replace(s, '"', '""') + '"',
+    s,
+  )
+}
+
+encode = (rows, delimiter = ",") -> if(rows == [] ?> "", {
+  header = keys(first(rows))
+  lines = map(
+    rows,
+    row -> join(map(header, key -> quote_field(get_or(row, key, nil), delimiter)), delimiter),
+  )
+  head = join(map(header, key -> quote_field(key, delimiter)), delimiter)
+  join(concat([head], lines), "\n")
+})
+
+{ parse, encode }

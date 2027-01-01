@@ -1,0 +1,9 @@
+cli = @import("std:cli")
+spec = {name: {help: "who to greet"}, times: {type: "number", default: 1, help: "how many"}, loud: {type: "bool", help: "shout"}}
+@print(cli.parse_args(["--name=Ana", "--times", "3", "--loud", "extra"], spec, "Greets people"))
+@print(cli.parse_args([], spec, "Greets people"))
+@print(failed?(cli.parse_args(["--bogus"], spec, "Greets people")))
+@print(failed?(cli.parse_args(["--times=x"], spec, "Greets people")))
+usage = message!(cli.parse_args(["--help"], spec, "Greets people"))
+@print(starts_with?(usage, "Greets people"))
+@print(contains?(usage, "--times"))

@@ -1,0 +1,4 @@
+#: caps exit
+r = @exit(fail("x"))
+@print(message!(r))
+@print(otherwise!(@exit(fail("y")), "absorbed"))

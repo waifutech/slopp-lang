@@ -1,0 +1,33 @@
+double = (n) -> n * 2
+@print(double(4))
+
+add = (a, b) -> a + b
+@print(add(2, 3))
+@print(add(2, 3) == 5)
+
+add5 = add(5, _)
+@print(add5(3))
+
+mul = (a) -> (b) -> a * b
+@print(mul(3)(4))
+
+inc = x -> x + 1
+@print(inc(1))
+
+g = () -> 42
+@print(g())
+
+fact = n -> if(n <= 1, 1, n * fact(n - 1))
+@print(fact(5))
+
+is_even? = n -> if(n == 0, true, is_odd?(n - 1))
+is_odd? = n -> if(n == 0, false, is_even?(n - 1))
+@print(is_even?(10))
+@print(is_odd?(7))
+
+@print(double)
+
+between = (x, lo, hi) -> x >= lo and x <= hi
+in_range = between(_, 1, _)
+@print(in_range(5, 10))
+@print(between(_, _, 10)(5, 1))

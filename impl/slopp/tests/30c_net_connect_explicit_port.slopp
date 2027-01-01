@@ -1,0 +1,2 @@
+#: caps net.connect:example.com
+@print("not reached")

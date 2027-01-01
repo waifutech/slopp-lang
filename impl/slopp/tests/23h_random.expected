@@ -1,0 +1,10 @@
+true
+true
+true
+[<random 1>, <random 2>, <random 3>]
+[true, false, false]
+@random.next needs a sequence from @random.seeded, got a string
+@random takes no arguments; for a sequence use @random.next(s)
+unknown capability: random.done
+true
+["random", "random.seeded"]

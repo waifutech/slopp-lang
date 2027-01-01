@@ -1,0 +1,2 @@
+b = @import("cycle_b.slopp", {import: @import})
+b

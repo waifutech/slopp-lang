@@ -1,0 +1,3 @@
+exit: nonzero
+line 2
+Slopp has no slices: write take(drop(xs, 1), 2)
